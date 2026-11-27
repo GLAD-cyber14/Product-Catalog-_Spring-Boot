@@ -1,6 +1,7 @@
 package com.gladwin.userservice.productsdemo.service;
 
 import com.cloudinary.Cloudinary;
+import com.cloudinary.Transformation;
 import com.cloudinary.utils.ObjectUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
@@ -32,21 +33,35 @@ public class CloudinaryService {
                 + "/"
                 + safeSubCategory;
 
-        Map uploadResult = cloudinary.uploader().upload(
+        Map<?, ?> uploadResult = cloudinary.uploader().upload(
                 file.getBytes(),
                 ObjectUtils.asMap(
-                        "folder", folder
+                        "folder", folder,
+                        "transformation", new Transformation<>()
+                                .width(1000)
+                                .height(1000)
+                                .crop("limit")
+                                .quality("auto")
+                                .fetchFormat("webp")
                 )
         );
 
         return uploadResult.get("secure_url").toString();
     }
+
     public String uploadProfileImage(MultipartFile file) throws IOException {
 
-        Map uploadResult = cloudinary.uploader().upload(
+        Map<?, ?> uploadResult = cloudinary.uploader().upload(
                 file.getBytes(),
                 ObjectUtils.asMap(
-                        "folder", "gladwin-product-suite/profile-images"
+                        "folder", "gladwin-product-suite/profile-images",
+                        "transformation", new Transformation<>()
+                                .width(300)
+                                .height(300)
+                                .crop("fill")
+                                .gravity("face")
+                                .quality("auto")
+                                .fetchFormat("webp")
                 )
         );
 
